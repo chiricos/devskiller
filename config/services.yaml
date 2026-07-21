@@ -27,7 +27,7 @@ services:
     # please note that last definitions always *replace* previous ones
 
     App\Provider\RarArchiver:
-        # @todo: configure provider
+        tags: ['app.archiver']
 
     App\Provider\ZipArchiver:
-        # @todo: configure provider
+        tags: ['app.archiver']

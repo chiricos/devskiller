@@ -18,8 +18,12 @@ class ArchiverCompilerPass implements CompilerPassInterface
             return;
         }
 
-        /**
-         * @todo Implement it
-         */
+        $definition = $containerBuilder->getDefinition(ArchiverService::class);
+
+        $taggedServices = $containerBuilder->findTaggedServiceIds('app.archiver');
+
+        foreach ($taggedServices as $id => $tags) {
+            $definition->addMethodCall('addArchiver', [new Reference($id)]);
+        }
     }
 }

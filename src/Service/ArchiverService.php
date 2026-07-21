@@ -2,8 +2,8 @@
 
 namespace App\Service;
 
+use App\Exception\InvalidArchiverException;
 use App\Provider\ArchiverInterface;
-use App\Provider\RarArchiver;
 
 class ArchiverService
 {
@@ -48,24 +48,39 @@ class ArchiverService
      */
     public function getBestArchiver(string $fileExtension): ArchiverInterface
     {
-        /**
-         * @todo Implement:
-         *       - check which archiver is for given extension
-         *       - make sure to throw InvalidArchiverException if there are no archivers found for a given file
-         *       - choose best archiver based on compression rate
-         */
+        $bestArchiver = null;
+        $bestCompressionRate = -1;
 
+        foreach ($this->archivers as $archiver) {
+            $supportedExtensions = array_map(
+                function ($supportedFile) {
+                    return $supportedFile->extension;
+                },
+                $archiver->getSupportedFiles()
+            );
 
-        return new RarArchiver();
+            if (!in_array($fileExtension, $supportedExtensions, true)) {
+                continue;
+            }
+
+            $compressionRate = $archiver->getCompressionRateByExtension($fileExtension);
+
+            if ($compressionRate > $bestCompressionRate) {
+                $bestCompressionRate = $compressionRate;
+                $bestArchiver = $archiver;
+            }
+        }
+
+        if ($bestArchiver === null) {
+            throw new InvalidArchiverException(sprintf('No archiver found for extension "%s"', $fileExtension));
+        }
+
+        return $bestArchiver;
     }
 
     private function getFileExtension(string $filename): string
     {
-        /**
-         * @todo Implement getting extension form filename
-         */
-
-        return 'gif';
+        return pathinfo($filename, PATHINFO_EXTENSION);
     }
 
 }
